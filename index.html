@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI spend dashboard</title>
+    <link rel="stylesheet" href="src/style.css" />
+    <script type="module" src="src/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>AI spend</h1>
+      <p id="today"></p>
+    </header>
+    <main>
+      <section class="cards">
+        <article class="card">
+          <h2>This month</h2>
+          <p class="number" id="month-total"></p>
+        </article>
+        <article class="card">
+          <h2>Today</h2>
+          <p class="number" id="today-total"></p>
+        </article>
+      </section>
+      <section class="card">
+        <h2>Last 30 days</h2>
+        <div id="days"></div>
+      </section>
+      <section class="columns">
+        <article class="card">
+          <h2>By model, this month</h2>
+          <ul id="by-model"></ul>
+        </article>
+        <article class="card">
+          <h2>By team, this month</h2>
+          <ul id="by-team"></ul>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
