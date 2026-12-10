@@ -24,6 +24,10 @@ main { display: grid; gap: 16px; }
 #days { align-items: end; display: flex; gap: 6px; height: 180px; margin-top: 16px; }
 #days div { background: var(--accent-soft); border-radius: 4px 4px 0 0; flex: 1; }
 #days div.current { background: var(--accent); }
+.budget { align-items: center; color: var(--muted); display: flex; font-size: 14px; gap: 10px; margin-top: 12px; }
+.budget input { background: var(--page); border: 1px solid var(--line); border-radius: 6px; color: var(--text); padding: 4px 8px; width: 120px; }
+#warning { color: var(--warning); font-weight: 600; margin-top: 10px; }
+#warning[hidden] { display: none; }
 ul { display: grid; gap: 14px; list-style: none; margin-top: 16px; padding: 0; }
 li { display: grid; gap: 6px; grid-template-columns: 1fr auto; }
 li i { background: var(--accent); border-radius: 3px; grid-column: 1 / -1; height: 6px; }

@@ -24,6 +24,14 @@
         </article>
       </section>
       <section class="card">
+        <h2>Month forecast</h2>
+        <p class="number" id="forecast"></p>
+        <label class="budget">Monthly budget ($)
+          <input id="budget" type="number" min="0" step="1" inputmode="decimal" />
+        </label>
+        <p id="warning" role="alert" hidden></p>
+      </section>
+      <section class="card">
         <h2>Last 30 days</h2>
         <div id="days"></div>
       </section>

@@ -30,6 +30,39 @@ export function totalBy(rows, key) {
   return [...totals].sort((a, b) => b[1] - a[1]);
 }
 
+function isWeekend(date) {
+  const day = new Date(date + 'T00:00:00Z').getUTCDay();
+  return day === 0 || day === 6;
+}
+
+// Forecast for the full month: spend so far plus the remaining days, priced at the
+// average weekday or weekend day of the month so far. Days with no rows count as $0.
+export function forecastMonth(rows, today) {
+  const month = today.slice(0, 7);
+  const [year, mon] = month.split('-').map(Number);
+  const daysInMonth = new Date(Date.UTC(year, mon, 0)).getUTCDate();
+  const cost = new Map(totalBy(rowsOfMonth(rows, month), 'date'));
+  const sums = { weekday: 0, weekend: 0 };
+  const counts = { weekday: 0, weekend: 0 };
+  const remaining = { weekday: 0, weekend: 0 };
+  let spent = 0;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = month + '-' + String(d).padStart(2, '0');
+    const kind = isWeekend(date) ? 'weekend' : 'weekday';
+    if (date <= today) {
+      const c = cost.get(date) ?? 0;
+      sums[kind] += c;
+      counts[kind] += 1;
+      spent += c;
+    } else {
+      remaining[kind] += 1;
+    }
+  }
+  const overall = spent / Math.max(1, counts.weekday + counts.weekend);
+  const average = (kind) => (counts[kind] ? sums[kind] / counts[kind] : overall);
+  return spent + remaining.weekday * average('weekday') + remaining.weekend * average('weekend');
+}
+
 export function formatUsd(value) {
   return value.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 }

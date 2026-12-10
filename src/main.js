@@ -9,9 +9,30 @@ document.querySelector('#today').textContent = `Data up to ${today}`;
 document.querySelector('#month-total').textContent = formatUsd(total(monthRows));
 document.querySelector('#today-total').textContent = formatUsd(total(monthRows.filter((row) => row.date === today)));
 
+const forecast = forecastMonth(rows, today);
+document.querySelector('#forecast').textContent = formatUsd(forecast);
+setupBudget(forecast);
+
 renderDays();
 renderBars('#by-model', totalBy(monthRows, 'model'));
 renderBars('#by-team', totalBy(monthRows, 'team'));
+
+function setupBudget(forecast) {
+  const input = document.querySelector('#budget');
+  const warning = document.querySelector('#warning');
+  input.value = localStorage.getItem('monthlyBudget') ?? '';
+  const update = () => {
+    const budget = Number(input.value);
+    const valid = input.value !== '' && budget >= 0;
+    if (valid) localStorage.setItem('monthlyBudget', String(budget));
+    else localStorage.removeItem('monthlyBudget');
+    const over = valid ? forecast - budget : 0;
+    warning.hidden = !(over > 0);
+    warning.textContent = 'Forecast is ' + formatUsd(over) + ' over the ' + formatUsd(budget) + ' budget.';
+  };
+  input.addEventListener('input', update);
+  update();
+}
 
 function renderDays() {
   const days = totalBy(rows, 'date').sort((a, b) => a[0].localeCompare(b[0])).slice(-30);
