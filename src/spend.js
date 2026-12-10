@@ -84,3 +84,16 @@ export function forecastMonth(rows, today) {
 export function formatUsd(value) {
   return value.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 }
+
+// Warning text, or null when the forecast is within the budget.
+export function budgetWarning(forecast, budget) {
+  const over = forecast - budget;
+  if (!(over > 0)) return null;
+  const money = (v) => (v < 1 ? v.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : formatUsd(v));
+  let text = 'Forecast is ' + money(over) + ' over the ' + formatUsd(budget) + ' budget';
+  if (budget > 0) {
+    const pct = (over / budget) * 100;
+    text += pct < 1 ? ' (<1%)' : ` (${Math.round(pct)}%)`;
+  }
+  return text + '.';
+}

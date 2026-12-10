@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseUsage, lastDate, rowsOfMonth, total, totalBy, forecastMonth } from '../src/spend.js';
+import { parseUsage, lastDate, rowsOfMonth, total, totalBy, forecastMonth, budgetWarning } from '../src/spend.js';
+
+test('budgetWarning shows amount and percentage', () => {
+  assert.equal(budgetWarning(1620, 1500), 'Forecast is $120 over the $1,500 budget (8%).');
+  assert.equal(budgetWarning(1500, 1500), null);
+  assert.equal(budgetWarning(1000, 1500), null);
+  assert.equal(budgetWarning(1500.4, 1500), 'Forecast is $0.40 over the $1,500 budget (<1%).');
+  assert.equal(budgetWarning(50, 0), 'Forecast is $50 over the $0 budget.');
+});
 
 const rows = parseUsage(`date,team,model,tokens,cost_usd
 2026-11-30,Platform,claude-opus,1000,5.00
