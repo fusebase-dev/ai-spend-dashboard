@@ -22,6 +22,25 @@ test('forecast prices weekends separately from weekdays', () => {
   assert.ok(Math.abs(forecastMonth(r, '2026-12-08') - (20 + 17 * (20 / 6))) < 1e-9);
 });
 
+test('forecast prices non-zero weekends', () => {
+  const r = parseUsage('date,team,model,tokens,cost_usd\n2026-12-05,A,m,1,4\n2026-12-06,A,m,1,4\n2026-12-07,A,m,1,10\n');
+  // Dec 1-7: 5 weekdays (spent 10, avg 2), 2 weekend days (spent 8, avg 4). 18 weekdays and 6 weekend days remain.
+  assert.ok(Math.abs(forecastMonth(r, '2026-12-07') - (18 + 18 * 2 + 6 * 4)) < 1e-9);
+});
+
+test('forecast uses the previous month for a kind of day not seen yet', () => {
+  const lines = ['date,team,model,tokens,cost_usd'];
+  for (let d = 1; d <= 31; d++) {
+    const date = '2026-07-' + String(d).padStart(2, '0');
+    const wk = [0, 6].includes(new Date(date + 'T00:00:00Z').getUTCDay());
+    lines.push(`${date},A,m,1,${wk ? 40 : 180}`);
+  }
+  lines.push('2026-08-01,A,m,1,40'); // Saturday, no weekday seen yet
+  const r = parseUsage(lines.join('\n') + '\n');
+  // Aug 2026: 9 weekend days left at 40, 21 weekdays at 180.
+  assert.ok(Math.abs(forecastMonth(r, '2026-08-01') - (40 + 9 * 40 + 21 * 180)) < 1e-9);
+});
+
 test('puts the largest cost first', () => {
   assert.deepEqual(totalBy(rows, 'model'), [['gpt-codex', 30], ['claude-opus', 15]]);
 });

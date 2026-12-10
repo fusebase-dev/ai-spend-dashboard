@@ -58,8 +58,26 @@ export function forecastMonth(rows, today) {
       remaining[kind] += 1;
     }
   }
+  // A kind of day that has not happened yet this month uses earlier months (days with no rows count as $0).
+  const before = rows.filter((row) => row.date < month + '-01');
+  const history = { weekday: [0, 0], weekend: [0, 0] };
+  if (before.length) {
+    const byDate = new Map(totalBy(before, 'date'));
+    const first = before.reduce((m, r) => (r.date < m ? r.date : m), before[0].date);
+    const end = new Date(month + '-01T00:00:00Z');
+    for (let t = new Date(first + 'T00:00:00Z'); t < end; t.setUTCDate(t.getUTCDate() + 1)) {
+      const date = t.toISOString().slice(0, 10);
+      const h = history[isWeekend(date) ? 'weekend' : 'weekday'];
+      h[0] += byDate.get(date) ?? 0;
+      h[1] += 1;
+    }
+  }
   const overall = spent / Math.max(1, counts.weekday + counts.weekend);
-  const average = (kind) => (counts[kind] ? sums[kind] / counts[kind] : overall);
+  const average = (kind) => {
+    if (counts[kind]) return sums[kind] / counts[kind];
+    const [sum, n] = history[kind];
+    return n ? sum / n : overall;
+  };
   return spent + remaining.weekday * average('weekday') + remaining.weekend * average('weekend');
 }
 

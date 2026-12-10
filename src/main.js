@@ -1,4 +1,4 @@
-import { parseUsage, lastDate, rowsOfMonth, total, totalBy, formatUsd } from './spend.js';
+import { parseUsage, lastDate, rowsOfMonth, total, totalBy, forecastMonth, formatUsd } from './spend.js';
 
 const response = await fetch('data/usage.csv');
 const rows = parseUsage(await response.text());
@@ -28,7 +28,8 @@ function setupBudget(forecast) {
     else localStorage.removeItem('monthlyBudget');
     const over = valid ? forecast - budget : 0;
     warning.hidden = !(over > 0);
-    warning.textContent = 'Forecast is ' + formatUsd(over) + ' over the ' + formatUsd(budget) + ' budget.';
+    const money = (v) => (v < 1 ? v.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : formatUsd(v));
+    warning.textContent = 'Forecast is ' + money(over) + ' over the ' + formatUsd(budget) + ' budget.';
   };
   input.addEventListener('input', update);
   update();
